@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>walking with myself · mdg</title>
+<meta property="og:title" content="walking with myself · mdg"><meta property="og:description" content="the diary of a spaceman"><meta property="og:image" content="0.jpg">
+<meta name="theme-color" content="#091520">
+<style>
+@font-face{font-family:note;src:url(note.ttf)}
+:root{--paper:#fff3df;--moon:#ffb176;--line:#eef6ff26;--small:12px;--body:clamp(16px,1.5vw,19px)}
+*{box-sizing:border-box}
+body{margin:0;color:var(--paper);background:radial-gradient(ellipse at 17% 40%,#1b3447,transparent 60%),#091520;font:var(--body) Georgia,serif;min-height:100svh}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.24;background:url(stars.png)}
+main{position:relative;max-width:1160px;width:88%;margin:auto;display:flex;flex-direction:column;min-height:100svh}
+header,footer,.bar,.controls,.brand,.row{display:flex;align-items:center}
+header,footer{justify-content:space-between;padding:30px 0}
+.brand{gap:11px;font-size:32px;letter-spacing:-1.7px}
+.brand svg{width:39px;color:var(--moon)}
+.note{font:29px note;color:var(--moon);transform:rotate(-3deg)}
+article{margin:auto 0;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:7vw;padding:28px 0}
+#art{width:100%;aspect-ratio:1;display:block;box-shadow:0 24px 52px #0006;border-radius:3px}
+h1{font-weight:400;font-size:clamp(39px,4.48vw,64px);line-height:1.08;margin:0;letter-spacing:-.055em}
+h2{font:clamp(26px,2.45vw,37px) note;color:var(--moon);margin:5px 0 26px}
+button{background:none;border:0;font:inherit;color:inherit;cursor:pointer;padding:0;touch-action:manipulation}
+button:hover{color:var(--moon)}
+.row{width:100%;gap:16px;border-top:1px solid var(--line);padding:12px 0;text-align:left}
+.row img{width:50px;border-radius:2px}
+.row:last-child{border-bottom:1px solid var(--line)}
+small,footer,.bar{font:var(--small) 'Courier New',monospace;color:#b8c4cd;letter-spacing:.05em}
+.row small:last-child{margin-left:auto}
+.row[aria-current=true],.row[aria-current=true] small{color:var(--moon)}
+.controls{gap:17px;justify-content:center;margin:23px 0 10px}
+.controls button{width:44px;height:44px;display:grid;place-items:center}
+.controls svg{width:22px;fill:currentColor}
+#play{border-radius:50%;background:var(--moon);color:#101c26;width:57px;height:57px}
+#play:hover{background:var(--paper)}
+.bar{gap:13px}
+input{flex:1;min-width:0;margin:0;appearance:none;height:26px;background:linear-gradient(to right,var(--moon) var(--pos,0%),#ffffff40 var(--pos,0%)) center/100% 2px no-repeat;cursor:pointer}
+input::-webkit-slider-thumb{appearance:none;width:11px;height:11px;border-radius:50%;background:var(--moon)}
+footer{border-top:1px solid var(--line);margin-top:18px;padding:20px 0 28px}
+#error{color:var(--moon);text-align:center}
+@media(max-width:800px){
+main{width:min(89%,480px)}header{padding:14px 0 19px}.brand{font-size:27px}.note{font-size:24px}
+article{display:block;padding:0}#art{width:min(71vw,36svh,350px);margin:auto}
+h1{text-align:center;margin-top:18px;font-size:clamp(33px,9.3vw,49px)}h2{text-align:center;margin:2px 0 15px;font-size:25px}
+.row{gap:10px;padding:8px 0}.row img{width:40px}.controls{margin:14px 0 4px}#play{height:50px;width:50px}footer{padding:14px 0 23px}}
+</style></head>
+<body><main><header><div class="brand"><svg viewBox="0 0 44 36" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="22" cy="18" r="12"/><ellipse cx="22" cy="18" rx="22" ry="5" transform="rotate(-28 22 18)"/><circle cx="34" cy="4" r="1.6" fill="currentColor"/></svg>mdg</div><span class="note">for sheena</span></header>
+<article><img id="art" src="0.jpg" alt="An astronaut walking toward a light beneath an orange moon">
+<section><h1>walking with myself</h1><h2>the diary of a spaceman</h2>
+<div id="list"></div>
+<div class="controls">
+<button id="prev" aria-label="Previous song"><svg viewBox="0 0 24 24"><path d="M5 5h3v14H5zM20 5L9 12l11 7z"/></svg></button>
+<button id="play" aria-label="Play album"><svg viewBox="0 0 24 24"><path id="icon" d="M6 3L21 12 6 21Z"/></svg></button>
+<button id="next" aria-label="Next song"><svg viewBox="0 0 24 24"><path d="M16 5h3v14h-3zM4 5l11 7-11 7z"/></svg></button></div>
+<div class="bar"><span id="clock">0:00</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Seek in song"><span id="end">2:43</span></div>
+<div id="error" role="status"></div></section></article>
+<footer><span>mdg &nbsp; / &nbsp; 03 songs</span><span>christmas 2026</span></footer>
+<audio preload="metadata" src="1.mp3"></audio></main>
+<script>
+const $=s=>document.querySelector(s),a=$('audio'),names=['I’m a Fake','Jesus in a Trench Coat','I Just Walk More'],times=['2:43','2:26','2:58'],seek=$('#seek');
+let i=0,started=false;
+const rows=names.map((n,j)=>{const b=document.createElement('button');b.className='row';b.innerHTML='<small>0'+(j+1)+'</small><img alt="" src="'+(j+1)+'.jpg"><span>'+n+'</span><small>'+times[j]+'</small>';b.onclick=()=>j===i?toggle():start(j);$('#list').append(b);return b});
+function start(j){
+if(i!==j){i=j;a.src=(i+1)+'.mp3'}
+started=true;$('#error').textContent='';
+$('#art').src=(i+1)+'.jpg';$('#art').alt=names[i]+' cover';$('#end').textContent=times[i];
+rows.forEach((b,k)=>b.setAttribute('aria-current',k===i));
+a.play().catch(e=>{if(e.name!=='AbortError')$('#error').textContent='Tap play to try again.'});
+if('mediaSession' in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:names[i],artist:'mdg',album:'walking with myself',artwork:[{src:(i+1)+'.jpg',type:'image/jpeg'}]});
+}
+function toggle(){if(a.paused)start(i);else a.pause()}
+$('#play').onclick=toggle;$('#prev').onclick=()=>start((i+2)%3);$('#next').onclick=()=>start((i+1)%3);
+a.onended=()=>{if(i<2)start(i+1);else {i=0;a.src='1.mp3';$('#art').src='0.jpg';$('#art').alt='walking with myself';rows.forEach(b=>b.removeAttribute('aria-current'));$('#end').textContent=times[0];started=false;paint();progress()}};
+function paint(){$('#icon').setAttribute('d',a.paused?'M6 3L21 12 6 21Z':'M5 4h5v16H5zM14 4h5v16h-5z');$('#play').ariaLabel=(a.paused?'Play ':'Pause ')+(started?names[i]:'album')}
+a.onplay=a.onpause=paint;
+function progress(){let t=Math.floor(a.currentTime);$('#clock').textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');seek.value=1000*a.currentTime/a.duration||0;seek.style.setProperty('--pos',seek.value/10+'%')}
+a.ontimeupdate=progress;seek.oninput=()=>{if(a.duration)a.currentTime=a.duration*seek.value/1000;progress()};
+</script></body></html>
